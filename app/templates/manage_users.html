@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manage Users
+{% endblock %}
+
+{% block content %}
+
+<h2>Manage Users</h2>
+
+<form method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search User">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
+{% if trekkers %}
+
+<table border="1">
+
+    <tr>
+
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Options</th>
+
+    </tr>
+
+    {% for user in trekkers %}
+
+    <tr>
+
+        <td>{{ user.id }}</td>
+
+        <td>{{ user.name }}</td>
+
+        <td>{{ user.email }}</td>
+
+        <td>{{ user.phone }}</td>
+
+        <td>{{ user.status }}</td>
+
+        <td>
+
+            <a href="/admin/user/block/{{ user.id }}">
+                Block
+            </a>
+
+            |
+
+            <a href="/admin/user/activate/{{ user.id }}">
+                Activate
+            </a>
+
+            |
+
+            <a href="/admin/user/delete/{{ user.id }}">
+                Delete
+            </a>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<h3>No Users Found</h3>
+
+{% endif %}
+
+{% endblock %}

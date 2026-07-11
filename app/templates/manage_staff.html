@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manage Staff
+{% endblock %}
+
+{% block content %}
+
+<h2>Manage Staff</h2>
+
+<form method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search Staff">
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
+{% if staff_members %}
+
+<table border="1">
+
+    <tr>
+
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Options</th>
+
+    </tr>
+
+    {% for member in staff_members %}
+
+    <tr>
+
+        <td>{{ member.id }}</td>
+
+        <td>{{ member.name }}</td>
+
+        <td>{{ member.email }}</td>
+
+        <td>{{ member.phone }}</td>
+
+        <td>{{ member.status }}</td>
+
+        <td>
+
+            <a href="/admin/staff/approve/{{ member.id }}">
+                Approve
+            </a>
+
+            |
+
+            <a href="/admin/staff/block/{{ member.id }}">
+                Block
+            </a>
+
+            |
+
+            <a href="/admin/staff/delete/{{ member.id }}">
+                Delete
+            </a>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<h3>No Staff Found</h3>
+
+{% endif %}
+
+{% endblock %}

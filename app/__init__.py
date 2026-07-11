@@ -1,7 +1,6 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from config import Config
-from app.routes import register_routes
 
 db = SQLAlchemy()
 
@@ -11,7 +10,8 @@ def create_app():
     app.config.from_object(Config)
 
     db.init_app(app)
-
+    
+    from app.routes import register_routes
     register_routes(app)
 
     return app
