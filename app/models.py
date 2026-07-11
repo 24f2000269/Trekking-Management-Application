@@ -19,8 +19,8 @@ class User(db.Model):
     def check_password(self, password):
         return check_password_hash(self.password, password)
     
-    assigned_treks = db.relationship("Trek",backref="staff",lazy=True)
-    bookings = db.relationship("Booking",backref="user",lazy=True)
+    assigned_treks = db.relationship("Trek",back_populates="staff")
+    bookings = db.relationship("Booking",back_populates="user")
     
 class Trek(db.Model):
     __tablename__ = "treks"
@@ -37,7 +37,8 @@ class Trek(db.Model):
     end_date = db.Column(db.Date, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.now)
 
-    bookings = db.relationship("Booking",backref="trek",lazy=True)
+    staff = db.relationship("User",back_populates="assigned_treks")
+    bookings = db.relationship("Booking",back_populates="trek")
 
 class Booking(db.Model):
     __tablename__ = "bookings"
@@ -47,3 +48,6 @@ class Booking(db.Model):
     booking_date = db.Column(db.DateTime, default=datetime.now)
     status = db.Column(db.String(20), nullable=False)
     payment_status = db.Column(db.String(20), nullable=False)
+    
+    user = db.relationship("User",back_populates="bookings")
+    trek = db.relationship("Trek",back_populates="bookings")
