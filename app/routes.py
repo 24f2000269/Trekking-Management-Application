@@ -1,15 +1,10 @@
+from urllib import response
+
 from flask import render_template, request, redirect, url_for, session
 from streamlit import user
 from app.models import User, Trek, Booking
 from app import db
 from datetime import datetime
-
-def admin_required():
-    if "user_id" not in session:
-        return redirect(url_for("login"))
-    if session["role"] != "ADMIN":
-        return redirect(url_for("login"))
-    return None
 
 def register_routes(app):
 
@@ -75,12 +70,11 @@ def register_routes(app):
             return redirect(url_for("login"))
         return render_template("register.html")
     
-    
+ #------------------------------------------------------------------------------admin dashboard-----------------------------------------------------------------------------------------------   
     @app.route("/admin/dashboard")
     def admin_dashboard():
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         total_treks = Trek.query.count()
         total_users = User.query.filter_by(role="TREKKER").count()
         total_staff = User.query.filter_by(role="STAFF").count()
@@ -89,10 +83,9 @@ def register_routes(app):
     
     @app.route("/admin/treks",methods=["GET","POST"])
     def manage_treks():
-        response = admin_required()
-        if response:
-            return response
-        
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+
         if request.method == "POST":
             trek = Trek(
                 name=request.form["name"],
@@ -119,9 +112,8 @@ def register_routes(app):
     
     @app.route("/admin/treks/delete/<int:trek_id>")
     def delete_trek(trek_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         trek = Trek.query.get(trek_id)
         db.session.delete(trek)
         db.session.commit()
@@ -129,8 +121,8 @@ def register_routes(app):
     
     @app.route("/admin/treks/edit/<int:trek_id>", methods=["GET", "POST"])
     def edit_trek(trek_id):
-        response = admin_required()
-        if response:
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
             return response
         
         trek = Trek.query.get(trek_id)
@@ -154,9 +146,8 @@ def register_routes(app):
     
     @app.route("/admin/staff")
     def manage_staff():
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         search = request.args.get("search")
         if search:
             staff_members = User.query.filter(
@@ -168,10 +159,8 @@ def register_routes(app):
     
     @app.route("/admin/staff/approve/<int:staff_id>")
     def approve_staff(staff_id):
-        admin_check = admin_required()
-        if admin_check:
-            return admin_check
-        
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         staff = User.query.get(staff_id)
 
         if staff is None:
@@ -182,9 +171,8 @@ def register_routes(app):
     
     @app.route("/admin/staff/block/<int:staff_id>")
     def block_staff(staff_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         staff = User.query.get(staff_id)
         
         if staff is None:
@@ -195,9 +183,8 @@ def register_routes(app):
     
     @app.route("/admin/staff/delete/<int:staff_id>")
     def delete_staff(staff_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         staff = User.query.get(staff_id)
 
         if staff is None:
@@ -208,9 +195,8 @@ def register_routes(app):
     
     @app.route("/admin/assign_staff/<int:trek_id>", methods=["POST"])
     def assign_staff(trek_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
 
         trek = Trek.query.get(trek_id)
         if trek is None:
@@ -223,17 +209,15 @@ def register_routes(app):
 
     @app.route("/admin/bookings")
     def manage_bookings():
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         bookings = Booking.query.all()
         return render_template("manage_bookings.html",bookings=bookings)
     
     @app.route("/admin/users")
     def manage_users():
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         search = request.args.get("search")
         if search:
             trekkers = User.query.filter(
@@ -245,10 +229,9 @@ def register_routes(app):
     
     @app.route("/admin/user/activate/<int:user_id>")
     def activate_user(user_id):
-        response = admin_required()
-
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+        
         user = User.query.get(user_id)
         if user is None:
             return "User Not Found"
@@ -259,9 +242,8 @@ def register_routes(app):
     
     @app.route("/admin/user/block/<int:user_id>")
     def block_user(user_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
         user = User.query.get(user_id)
         if user is None:
             return "User Not Found"
@@ -272,9 +254,9 @@ def register_routes(app):
     
     @app.route("/admin/user/delete/<int:user_id>")
     def delete_user(user_id):
-        response = admin_required()
-        if response:
-            return response
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+        
         user = User.query.get(user_id)
         if user is None:
             return "User Not Found"
@@ -282,13 +264,74 @@ def register_routes(app):
         db.session.delete(user)
         db.session.commit()
         return redirect(url_for("manage_users"))
-
+#---------------------------------------------------------------------------staff dashboasrd----------------------------------------------------------------------------------
     @app.route("/staff/dashboard")
     def staff_dashboard():
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+
+        staff_id = session["user_id"]
+        assigned_treks = Trek.query.filter_by(assigned_staff_id=staff_id).all()
+        return render_template("staff_dashboard.html",assigned_treks=assigned_treks)
+    
+    @app.route("/staff/update_slots/<int:trek_id>", methods=["POST"])
+    def update_slots(trek_id):
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+
+        trek = Trek.query.get(trek_id)
+        if trek is None:
+            return "Trek Not Found"
+        if trek.assigned_staff_id != session["user_id"]:
+            return "Access Denied"
+
+        trek.available_slots = int(request.form["available_slots"])
+        db.session.commit()
+        return redirect(url_for("staff_dashboard"))
+    
+    @app.route("/staff/update_status/<int:trek_id>", methods=["POST"])
+    def update_status(trek_id):
         if "user_id" not in session or session.get("role") != "STAFF":
             return redirect(url_for("login"))
-        return render_template("staff_dashboard.html")
 
+        trek = Trek.query.get(trek_id)
+        if trek is None:
+            return "Trek Not Found"
+        if trek.assigned_staff_id != session["user_id"]:
+            return "Access Denied"
+
+        trek.status = request.form["status"]
+        db.session.commit()
+        return redirect(url_for("staff_dashboard"))
+    
+    @app.route("/staff/profile", methods=["GET", "POST"])
+    def staff_profile():
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+
+        staff = User.query.get(session["user_id"])
+        if request.method == "POST":
+            staff.name = request.form["name"]
+            staff.phone = request.form["phone"]
+            db.session.commit()
+            return redirect(url_for("staff_dashboard"))
+
+        return render_template("staff_profile.html",staff=staff)
+    
+    @app.route("/staff/participants/<int:trek_id>")
+    def view_participants(trek_id):
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+
+        trek = Trek.query.get(trek_id)
+        if trek is None:
+            return "Trek Not Found"
+        if trek.assigned_staff_id != session["user_id"]:
+            return "Access Denied"
+        participants = Booking.query.filter_by(trek_id=trek_id).all()
+
+        return render_template("view_participants.html",trek=trek,participants=participants)
+#-----------------------------------------------------------------------------user dashboard----------------------------------------------------------------------------------------------
 
     @app.route("/user/dashboard")
     def user_dashboard():
