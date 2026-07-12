@@ -1,3 +1,4 @@
+from re import search
 from urllib import response
 
 from flask import render_template, request, redirect, url_for, session
@@ -335,11 +336,91 @@ def register_routes(app):
 
     @app.route("/user/dashboard")
     def user_dashboard():
-        if "user_id" not in session or session.get("role") != "TREKKER":
+        if "user_id" not in session or session["role"] != "TREKKER":
             return redirect(url_for("login"))
-        return render_template("user_dashboard.html")
+        search = request.args.get("search")
+        difficulty = request.args.get("difficulty")
+        query = Trek.query.filter_by(status="Open")
+        if search:
+            query = query.filter((Trek.name.contains(search)) |(Trek.location.contains(search)))
+        if difficulty:
+            query = query.filter(Trek.difficulty == difficulty)
+        
+        treks = query.all()
+        return render_template("user_dashboard.html",treks=treks)
+      
+    @app.route("/user/book/<int:trek_id>")
+    def book_trek(trek_id):
+
+        if "user_id" not in session or session["role"] != "TREKKER":
+            return redirect(url_for("login"))
+
+        trek = Trek.query.get(trek_id)
+
+        if trek is None:
+            return "Trek Not Found"
+
+        if trek.status != "Open":
+            return "Trek is Closed"
+
+        if trek.available_slots <= 0:
+            return "No Slots Available"
+
+        existing_booking = Booking.query.filter_by(
+            user_id=session["user_id"],
+            trek_id=trek.id
+        ).first()
+
+        if existing_booking:
+            return "You Already Booked this Trek"
+
+        booking = Booking(
+            user_id=session["user_id"],
+            trek_id=trek.id,
+            status="Booked"
+        )
+
+        trek.available_slots -= 1
+
+        db.session.add(booking)
+        db.session.commit()
+
+        return redirect(url_for("user_dashboard"))
     
 
+    @app.route("/user/bookings")
+    def my_bookings():
+        if "user_id" not in session or session["role"] != "TREKKER":
+            return redirect(url_for("login"))
+        bookings = Booking.query.filter_by(user_id=session["user_id"]).all()
+        return render_template("booked_treks.html",bookings=bookings)
+    
+    @app.route("/user/profile", methods=["GET", "POST"])
+    def user_profile():
+        if "user_id" not in session or session["role"] != "TREKKER":
+            return redirect(url_for("login"))
+        user = User.query.get(session["user_id"])
+        if request.method == "POST":
+            user.name = request.form["name"]
+            user.phone = request.form["phone"]
+            db.session.commit()
+            return redirect(url_for("user_dashboard"))
+        return render_template("user_profile.html",user=user)
+    
+    @app.route("/staff/update_booking/<int:booking_id>", methods=["POST"])
+    def update_booking(booking_id):
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+        booking = Booking.query.get(booking_id)
+        if booking is None:
+            return "Booking Not Found"
+        if booking.trek.assigned_staff_id != session["user_id"]:
+            return "Access Denied"
+        booking.status = request.form["status"]
+        db.session.commit()
+        return redirect(url_for("view_participants",trek_id=booking.trek_id))
+    
+    
     @app.route("/logout")
     def logout():
         session.clear()

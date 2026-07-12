@@ -1,9 +1,110 @@
 {% extends "base.html" %}
+
 {% block title %}
 User Dashboard
 {% endblock %}
 
 {% block content %}
-<h1>User Dashboard</h1>
-<a href="/logout">Logout</a>
+
+<h2>User Dashboard</h2>
+<a href="/user/profile">
+    My Profile
+</a>
+
+<br><br>
+
+<a href="/user/bookings">
+    My Treks
+</a>
+
+
+
+<br><br>
+
+<br><br>
+
+<br><br>
+
+<form method="GET">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search Trek or Location">
+
+    <select name="difficulty">
+
+        <option value="">All Difficulties</option>
+
+        <option value="Easy">
+            Easy
+        </option>
+
+        <option value="Moderate">
+            Moderate
+        </option>
+
+        <option value="Hard">
+            Hard
+        </option>
+
+    </select>
+
+    <button type="submit">
+        Search
+    </button>
+
+</form>
+
+<br>
+
+{% if treks %}
+
+<table border="1">
+
+    <tr>
+
+        <th>Name</th>
+        <th>Location</th>
+        <th>Difficulty</th>
+        <th>Available Slots</th>
+        <th>Status</th>
+        <th>Book</th>
+
+    </tr>
+
+    {% for trek in treks %}
+
+    <tr>
+
+        <td>{{ trek.name }}</td>
+
+        <td>{{ trek.location }}</td>
+
+        <td>{{ trek.difficulty }}</td>
+
+        <td>{{ trek.available_slots }}</td>
+
+        <td>{{ trek.status }}</td>
+
+        <td>
+
+            <a href="/user/book/{{ trek.id }}">
+                Book
+            </a>
+
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<h3>No Treks Found</h3>
+
+{% endif %}
+
 {% endblock %}

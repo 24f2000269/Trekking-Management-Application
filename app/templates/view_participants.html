@@ -20,6 +20,7 @@ Participants
         <th>Name</th>
         <th>Email</th>
         <th>Status</th>
+        <th>Update</th>
 
     </tr>
 
@@ -34,6 +35,28 @@ Participants
         <td>{{ booking.user.email }}</td>
 
         <td>{{ booking.status }}</td>
+
+<td>
+
+    <form method="POST" action="/staff/update_booking/{{ booking.id }}">
+
+        <select name="status">
+
+            <option value="Booked">Booked</option>
+
+            <option value="Completed">Completed</option>
+
+            <option value="Cancelled">Cancelled</option>
+
+        </select>
+
+        <button type="submit">
+            Update
+        </button>
+
+    </form>
+
+</td>
 
     </tr>
 

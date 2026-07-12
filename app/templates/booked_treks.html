@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Booked Treks
+{% endblock %}
+
+{% block content %}
+
+<h2>My Treks</h2>
+
+<a href="/user/dashboard">
+    Back to Dashboard
+</a>
+
+<br><br>
+
+{% if bookings %}
+
+<table border="1">
+
+    <tr>
+
+        <th>Trek</th>
+        <th>Location</th>
+        <th>Booking Date</th>
+        <th>Booking Status</th>
+        <th>Trek Status</th>
+
+    </tr>
+
+    {% for booking in bookings %}
+
+    <tr>
+
+        <td>{{ booking.trek.name }}</td>
+
+        <td>{{ booking.trek.location }}</td>
+
+        <td>{{ booking.booking_date }}</td>
+
+        <td>{{ booking.status }}</td>
+
+        <td>{{ booking.trek.status }}</td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<h3>No Booked Treks</h3>
+
+{% endif %}
+
+{% endblock %}
