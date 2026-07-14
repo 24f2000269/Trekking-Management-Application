@@ -55,9 +55,9 @@ def register_routes(app):
                 status = "Pending"
             else:
                 status = "Approved"
-            User = User(name=name,email=email,phone=phone,role=role,status=status)
-            User.set_password(password)
-            db.session.add(User)
+            user = User(name=name,email=email,phone=phone,role=role,status=status)
+            user.set_password(password)
+            db.session.add(user)
             db.session.commit()
             return redirect(url_for("login"))
         return render_template("register.html")
@@ -119,7 +119,7 @@ def register_routes(app):
             return redirect(url_for("manage_treks"))
         search = request.args.get("search")
         if search:
-            treks = Trek.query.filter(Trek.name.contains(search)).all()
+            treks = Trek.query.filter(Trek.name.contains(search) | Trek.location.contains(search)).all()
         else:
             treks = Trek.query.all()
         approved_staff = User.query.filter_by(role="STAFF",status="Approved").all()

@@ -15,6 +15,8 @@ My Booked Treks
             <th>Trek</th>
             <th>Location</th>
             <th>Booking Date</th>
+            <th>start Date</th>
+            <th>Duration</th>
             <th>Booking Status</th>
             <th>Trek Status</th>
         </tr>
@@ -24,6 +26,8 @@ My Booked Treks
             <td>{{ booking.trek.name }}</td>
             <td>{{ booking.trek.location }}</td>
             <td>{{ booking.booking_date }}</td>
+            <td>{{booking.trek.start_date}}</td>
+            <td>{{booking.trek.duration}}</td>
             <td>{{ booking.status }}</td>
             <td>{{ booking.trek.status }}</td>
         </tr>
