@@ -5,83 +5,44 @@ Manage Staff
 {% endblock %}
 
 {% block content %}
+<h1>Manage Staff</h1>
+<div class="card">
+    <h2>Search Staff</h2>
+    <form method="GET" class="inline-form">
+        <input type="text" name="search"placeholder="Search by Name">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
 
-<h2>Manage Staff</h2>
+<div class="card">
+    <h2>Staff Members</h2>
+    {% if staff_members %}
+    <table class="table">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actionss</th>
+        </tr>
+        {% for member in staff_members %}
+        <tr>
+            <td>{{ member.id }}</td>
+            <td>{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone }}</td>
+            <td>{{ member.status }}</td>
+            <td><a href="/admin/staff/approve/{{ member.id }}" class="btn btn-success">Approve</a>
+                <a href="/admin/staff/block/{{ member.id }}" class="btn btn-warning">Block</a>
+                <a href="/admin/staff/delete/{{ member.id }}"class="btn btn-danger"> Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
 
-<form method="GET">
-
-    <input
-        type="text"
-        name="search"
-        placeholder="Search Staff">
-
-    <button type="submit">
-        Search
-    </button>
-
-</form>
-
-<br>
-
-{% if staff_members %}
-
-<table border="1">
-
-    <tr>
-
-        <th>ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Status</th>
-        <th>Options</th>
-
-    </tr>
-
-    {% for member in staff_members %}
-
-    <tr>
-
-        <td>{{ member.id }}</td>
-
-        <td>{{ member.name }}</td>
-
-        <td>{{ member.email }}</td>
-
-        <td>{{ member.phone }}</td>
-
-        <td>{{ member.status }}</td>
-
-        <td>
-
-            <a href="/admin/staff/approve/{{ member.id }}">
-                Approve
-            </a>
-
-            |
-
-            <a href="/admin/staff/block/{{ member.id }}">
-                Block
-            </a>
-
-            |
-
-            <a href="/admin/staff/delete/{{ member.id }}">
-                Delete
-            </a>
-
-        </td>
-
-    </tr>
-
-    {% endfor %}
-
-</table>
-
-{% else %}
-
-<h3>No Staff Found</h3>
-
-{% endif %}
-
+    {% else %}
+        <h3>No Staff Found</h3>
+    {% endif %}
+</div>
 {% endblock %}

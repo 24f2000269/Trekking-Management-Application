@@ -1,20 +1,15 @@
-from re import search
-from urllib import response
-
 from flask import render_template, request, redirect, url_for, session
-from streamlit import user
 from app.models import User, Trek, Booking
 from app import db
 from datetime import datetime
 
-def register_routes(app):
+# general  routes--------------------------------------------------
 
+def register_routes(app):
     @app.route("/")
     def home():
         return render_template("home.html")
-    
-    
-    
+
     @app.route("/login", methods=["GET", "POST"])
     def login():
         if request.method == "POST":
@@ -30,7 +25,6 @@ def register_routes(app):
                 return render_template("blocked_user.html")
             if user.role == "STAFF" and user.status != "Approved":
                 return render_template("staff_pending.html")
-            
             session["user_id"] = user.id
             session["name"] = user.name
             session["role"] = user.role
@@ -43,8 +37,6 @@ def register_routes(app):
                 return redirect(url_for("user_dashboard"))
         return render_template("login.html")
 
-    
-    
     @app.route("/register", methods=["GET", "POST"])
     def register():
         if request.method == "POST":
@@ -54,24 +46,29 @@ def register_routes(app):
             password = request.form["password"]
             role = request.form["role"]
 
-            existing_user = User.query.filter_by(email=email).first()
-            if existing_user:
+            exist_user = User.query.filter_by(email=email).first()
+            if exist_user:
                 return render_template("already_exists.html")
-
+            if role not in ["STAFF", "TREKKER"]:
+                return "Invalid Role"
             if role == "STAFF":
                 status = "Pending"
             else:
                 status = "Approved"
-
-            user = User(name=name,email=email,phone=phone,role=role,status=status)
-            user.set_password(password)
-            db.session.add(user)
+            User = User(name=name,email=email,phone=phone,role=role,status=status)
+            User.set_password(password)
+            db.session.add(User)
             db.session.commit()
-
             return redirect(url_for("login"))
         return render_template("register.html")
-    
- #------------------------------------------------------------------------------admin dashboard-----------------------------------------------------------------------------------------------   
+
+    @app.route("/logout")
+    def logout():
+        session.clear()
+        return redirect(url_for("login"))
+
+#admin functions-------------------------------------------------------------
+
     @app.route("/admin/dashboard")
     def admin_dashboard():
         if "user_id" not in session or session["role"] != "ADMIN":
@@ -88,17 +85,34 @@ def register_routes(app):
             return redirect(url_for("login"))
 
         if request.method == "POST":
+
+            total_slots = int(request.form["total_slots"])
+            available_slots = int(request.form["available_slots"])
+
+            if available_slots < 0:
+                return "Available slots cannot be negative."
+
+            if available_slots > total_slots:
+                return "Available slots cannot exceed total slots."
+
             trek = Trek(
                 name=request.form["name"],
                 location=request.form["location"],
                 difficulty=request.form["difficulty"],
-                duration=request.form["duration"],
-                total_slots=request.form["total_slots"],
-                available_slots=request.form["available_slots"],
+                duration=int(request.form["duration"]),
+                total_slots=total_slots,
+                available_slots=available_slots,
                 status=request.form["status"],
-                start_date=datetime.strptime(request.form["start_date"],"%Y-%m-%d").date(),
-                end_date=datetime.strptime(request.form["end_date"],"%Y-%m-%d").date(),
-                )
+                start_date=datetime.strptime(
+                    request.form["start_date"],
+                    "%Y-%m-%d"
+                ).date(),
+                end_date=datetime.strptime(
+                    request.form["end_date"],
+                    "%Y-%m-%d"
+                ).date(),
+            )
+
             db.session.add(trek)
             db.session.commit()
 
@@ -111,40 +125,87 @@ def register_routes(app):
         approved_staff = User.query.filter_by(role="STAFF",status="Approved").all()
         return render_template("manage_treks.html",treks=treks,approved_staff=approved_staff)
     
-    @app.route("/admin/treks/delete/<int:trek_id>")
-    def delete_trek(trek_id):
-        if "user_id" not in session or session["role"] != "ADMIN":
-            return redirect(url_for("login"))
-        trek = Trek.query.get(trek_id)
-        db.session.delete(trek)
-        db.session.commit()
-        return redirect(url_for("manage_treks"))
-    
     @app.route("/admin/treks/edit/<int:trek_id>", methods=["GET", "POST"])
     def edit_trek(trek_id):
         if "user_id" not in session or session["role"] != "ADMIN":
             return redirect(url_for("login"))
-            return response
         
         trek = Trek.query.get(trek_id)
+        if trek is None:
+            return "Trek Not Found"
         
         if request.method == "POST":
+
             trek.name = request.form["name"]
             trek.location = request.form["location"]
             trek.difficulty = request.form["difficulty"]
             trek.duration = int(request.form["duration"])
-            trek.total_slots = int(request.form["total_slots"])
-            trek.available_slots = int(request.form["available_slots"])
+
+            total_slots = int(request.form["total_slots"])
+            available_slots = int(request.form["available_slots"])
+
+            if available_slots < 0:
+                return "Available slots cannot be negative."
+
+            if available_slots > total_slots:
+                return "Available slots cannot exceed total slots."
+
+            trek.total_slots = total_slots
+            trek.available_slots = available_slots
+
             trek.status = request.form["status"]
-            trek.start_date = datetime.strptime(request.form["start_date"],"%Y-%m-%d").date()
-            trek.end_date = datetime.strptime(request.form["end_date"],"%Y-%m-%d").date()
-            
+
+            trek.start_date = datetime.strptime(
+                request.form["start_date"],
+                "%Y-%m-%d"
+            ).date()
+
+            trek.end_date = datetime.strptime(
+                request.form["end_date"],
+                "%Y-%m-%d"
+            ).date()
+
             db.session.commit()
+
             return redirect(url_for("manage_treks"))
-        return render_template("edit_trek.html",trek=trek
-        )
-    
-    
+        return render_template("edit_trek.html",trek=trek)
+
+    @app.route("/admin/treks/delete/<int:trek_id>")
+    def delete_trek(trek_id):
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+
+        trek = Trek.query.get(trek_id)
+
+        if trek is None:
+            return "Trek Not Found"
+
+        if trek.bookings:
+            return "Cannot delete trek. Bookings already exist."
+
+        db.session.delete(trek)
+        db.session.commit()
+
+        return redirect(url_for("manage_treks"))
+
+    @app.route("/admin/assign_staff/<int:trek_id>", methods=["POST"])
+    def assign_staff(trek_id):
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+
+        trek = Trek.query.get(trek_id)
+        if trek is None:
+            return "Trek Not Found"
+        
+        staff_id = int(request.form["staff_id"])
+        staff = User.query.filter_by(id=staff_id,role="STAFF",status="Approved").first()
+        if staff is None:
+            return "Invalid Staff"
+
+        trek.assigned_staff_id = staff_id
+        db.session.commit()
+        return redirect(url_for("manage_treks"))
+
     @app.route("/admin/staff")
     def manage_staff():
         if "user_id" not in session or session["role"] != "ADMIN":
@@ -190,31 +251,14 @@ def register_routes(app):
 
         if staff is None:
             return "Staff Not Found"
+
+        if staff.assigned_treks:
+            return "Cannot delete staff. Staff is assigned to trek(s)."
+
         db.session.delete(staff)
         db.session.commit()
         return redirect(url_for("manage_staff"))
-    
-    @app.route("/admin/assign_staff/<int:trek_id>", methods=["POST"])
-    def assign_staff(trek_id):
-        if "user_id" not in session or session["role"] != "ADMIN":
-            return redirect(url_for("login"))
 
-        trek = Trek.query.get(trek_id)
-        if trek is None:
-            return "Trek Not Found"
-        
-        staff_id = request.form["staff_id"]
-        trek.assigned_staff_id = staff_id
-        db.session.commit()
-        return redirect(url_for("manage_treks"))
-
-    @app.route("/admin/bookings")
-    def manage_bookings():
-        if "user_id" not in session or session["role"] != "ADMIN":
-            return redirect(url_for("login"))
-        bookings = Booking.query.all()
-        return render_template("manage_bookings.html",bookings=bookings)
-    
     @app.route("/admin/users")
     def manage_users():
         if "user_id" not in session or session["role"] != "ADMIN":
@@ -259,13 +303,29 @@ def register_routes(app):
             return redirect(url_for("login"))
         
         user = User.query.get(user_id)
+
         if user is None:
             return "User Not Found"
 
+        if user.bookings:
+            return "Cannot delete user. Booking history exists."
+
         db.session.delete(user)
         db.session.commit()
+
         return redirect(url_for("manage_users"))
-#---------------------------------------------------------------------------staff dashboasrd----------------------------------------------------------------------------------
+
+
+    @app.route("/admin/bookings")
+    def manage_bookings():
+        if "user_id" not in session or session["role"] != "ADMIN":
+            return redirect(url_for("login"))
+        bookings = Booking.query.all()
+        return render_template("manage_bookings.html",bookings=bookings)
+
+    # staff functions------------------------------------------------------------------------------
+
+
     @app.route("/staff/dashboard")
     def staff_dashboard():
         if "user_id" not in session or session["role"] != "STAFF":
@@ -275,18 +335,35 @@ def register_routes(app):
         assigned_treks = Trek.query.filter_by(assigned_staff_id=staff_id).all()
         return render_template("staff_dashboard.html",assigned_treks=assigned_treks)
     
+    @app.route("/staff/profile", methods=["GET", "POST"])
+    def staff_profile():
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+
+        staff = User.query.get(session["user_id"])
+        if request.method == "POST":
+            staff.name = request.form["name"]
+            staff.phone = request.form["phone"]
+            db.session.commit()
+            return redirect(url_for("staff_dashboard"))
+
+        return render_template("staff_profile.html",staff=staff)
+
     @app.route("/staff/update_slots/<int:trek_id>", methods=["POST"])
     def update_slots(trek_id):
         if "user_id" not in session or session["role"] != "STAFF":
             return redirect(url_for("login"))
-
         trek = Trek.query.get(trek_id)
         if trek is None:
             return "Trek Not Found"
         if trek.assigned_staff_id != session["user_id"]:
             return "Access Denied"
-
-        trek.available_slots = int(request.form["available_slots"])
+        new_slots = int(request.form["available_slots"])
+        if new_slots < 0:
+            return "Available slots cannot be negative."
+        if new_slots > trek.total_slots:
+            return "Available slots cannot exceed total slots."
+        trek.available_slots = new_slots
         db.session.commit()
         return redirect(url_for("staff_dashboard"))
     
@@ -305,20 +382,6 @@ def register_routes(app):
         db.session.commit()
         return redirect(url_for("staff_dashboard"))
     
-    @app.route("/staff/profile", methods=["GET", "POST"])
-    def staff_profile():
-        if "user_id" not in session or session["role"] != "STAFF":
-            return redirect(url_for("login"))
-
-        staff = User.query.get(session["user_id"])
-        if request.method == "POST":
-            staff.name = request.form["name"]
-            staff.phone = request.form["phone"]
-            db.session.commit()
-            return redirect(url_for("staff_dashboard"))
-
-        return render_template("staff_profile.html",staff=staff)
-    
     @app.route("/staff/participants/<int:trek_id>")
     def view_participants(trek_id):
         if "user_id" not in session or session["role"] != "STAFF":
@@ -332,8 +395,34 @@ def register_routes(app):
         participants = Booking.query.filter_by(trek_id=trek_id).all()
 
         return render_template("view_participants.html",trek=trek,participants=participants)
-#-----------------------------------------------------------------------------user dashboard----------------------------------------------------------------------------------------------
 
+    @app.route("/staff/update_booking/<int:booking_id>", methods=["POST"])
+    def update_booking(booking_id):
+        if "user_id" not in session or session["role"] != "STAFF":
+            return redirect(url_for("login"))
+        booking = Booking.query.get(booking_id)
+        if booking is None:
+            return "Booking Not Found"
+        if booking.trek.assigned_staff_id != session["user_id"]:
+            return "Access Denied"
+        old_status = booking.status
+        new_status = request.form["status"]
+
+        if old_status == "Booked" and new_status == "Cancelled":
+            booking.trek.available_slots += 1
+
+        elif old_status == "Cancelled" and new_status == "Booked":
+
+            if booking.trek.available_slots <= 0:
+                return "No slots available."
+
+            booking.trek.available_slots -= 1
+
+        booking.status = new_status
+
+        db.session.commit()
+        return redirect(url_for("view_participants",trek_id=booking.trek_id))
+#user function----------------------------------------------------------------------------------------
     @app.route("/user/dashboard")
     def user_dashboard():
         if "user_id" not in session or session["role"] != "TREKKER":
@@ -351,7 +440,6 @@ def register_routes(app):
       
     @app.route("/user/book/<int:trek_id>")
     def book_trek(trek_id):
-
         if "user_id" not in session or session["role"] != "TREKKER":
             return redirect(url_for("login"))
 
@@ -368,7 +456,8 @@ def register_routes(app):
 
         existing_booking = Booking.query.filter_by(
             user_id=session["user_id"],
-            trek_id=trek.id
+            trek_id=trek.id,
+            status="Booked"
         ).first()
 
         if existing_booking:
@@ -387,7 +476,6 @@ def register_routes(app):
 
         return redirect(url_for("user_dashboard"))
     
-
     @app.route("/user/bookings")
     def my_bookings():
         if "user_id" not in session or session["role"] != "TREKKER":
@@ -406,22 +494,3 @@ def register_routes(app):
             db.session.commit()
             return redirect(url_for("user_dashboard"))
         return render_template("user_profile.html",user=user)
-    
-    @app.route("/staff/update_booking/<int:booking_id>", methods=["POST"])
-    def update_booking(booking_id):
-        if "user_id" not in session or session["role"] != "STAFF":
-            return redirect(url_for("login"))
-        booking = Booking.query.get(booking_id)
-        if booking is None:
-            return "Booking Not Found"
-        if booking.trek.assigned_staff_id != session["user_id"]:
-            return "Access Denied"
-        booking.status = request.form["status"]
-        db.session.commit()
-        return redirect(url_for("view_participants",trek_id=booking.trek_id))
-    
-    
-    @app.route("/logout")
-    def logout():
-        session.clear()
-        return redirect(url_for("login"))

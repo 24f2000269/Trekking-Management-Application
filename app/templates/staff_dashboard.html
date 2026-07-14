@@ -5,100 +5,56 @@ Staff Dashboard
 {% endblock %}
 
 {% block content %}
+<h1>Staff Dashboard</h1>
+<div class="card">
+    <h2>Assigned Treks</h2>
+    {% if assigned_treks %}
+    <table class="table">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Available Slots</th>
+            <th>Status</th>
+            <th>Trekkers</th>
+            <th>Update Slots</th>
+            <th>Update Status</th>
+            <th>Participants</th>
+        </tr>
+        {% for trek in assigned_treks %}
+        <tr>
+            <td>{{ trek.id }}</td>
+            <td>{{ trek.name }}</td>
+            <td>{{ trek.location }}</td>
+            <td>{{ trek.available_slots }}</td>
+            <td>{{ trek.status }}</td>
+            <td>{{ trek.bookings|length }}</td>
+            <td>
+                <form method="POST" action="/staff/update_slots/{{ trek.id }}" class="inline-form">
+                    <input type="number" name="available_slots" value="{{ trek.available_slots }}" min="0">
+                    <button type="submit" class="btn btn-warning">Update</button>
+                </form>
+            </td>
+            <td>
+                <form method="POST" action="/staff/update_status/{{ trek.id }}" class="inline-form">
+                    <select name="status">
+                        <option value="Open" {% if trek.status=="Open" %}selected{% endif %}>Open</option>
+                        <option value="Closed" {% if trek.status=="Closed" %}selected{% endif %}>closed</option>
+                        <option value="Started" {% if trek.status=="Started" %}selected{% endif %}>staarted</option>
+                        <option value="Ongoing" {% if trek.status=="Ongoing" %}selected{% endif %}>ongoing</option>
+                        <option value="Completed" {% if trek.status=="Completed" %}selected{% endif %}>completed</option>
+                    </select>
+                    <button type="submit" class="btn btn-warning">Update</button>
+                </form>
+            </td>
+            <td><a href="/staff/participants/{{ trek.id }}" class="btn btn-secondary">View Participants</a></td>
+        </tr>
 
-<h2>Staff Dashboard</h2>
+        {% endfor %}
+    </table>
 
-<h3>Assigned Treks</h3>
-
-{% if assigned_treks %}
-<a href="/staff/profile">Update Profile</a>
-
-<br><br>
-
-<table border="1">
-
-    <tr>
-
-        <th>ID</th>
-        <th>Name</th>
-        <th>Location</th>
-        <th>Available Slots</th>
-        <th>Status</th>
-        <th>Trekkers</th>
-        <th>Update Slots</th>
-        <th>Update Status</th>
-        <th>Participants</th>
-
-    </tr>
-
-    {% for trek in assigned_treks %}
-
-    <tr>
-
-        <td>{{ trek.id }}</td>
-
-        <td>{{ trek.name }}</td>
-
-        <td>{{ trek.location }}</td>
-
-        <td>{{ trek.available_slots }}</td>
-
-        <td>{{ trek.status }}</td>
-        <td>{{ trek.bookings|length }}</td>
-        
-        <td>
-
-    <form method="POST" action="/staff/update_slots/{{ trek.id }}">
-
-        <input type="number" name="available_slots" value="{{ trek.available_slots }}" min="0">
-
-        <button type="submit">
-            Update
-        </button>
-
-    </form>
-        
-        <td>
-
-    <form method="POST" action="/staff/update_status/{{ trek.id }}">
-
-        <select name="status">
-
-            <option value="Open">Open</option>
-            <option value="Closed">Closed</option>
-            <option value="Started">Started</option>
-            <option value="Ongoing">Ongoing</option>
-            <option value="Completed">Completed</option>
-
-        </select>
-
-        <button type="submit">
-            Update
-        </button>
-
-    </form>
-    <td>
-
-    <a href="/staff/participants/{{ trek.id }}">
-        View Participants
-    </a>
-
-</td>
-
-</td>
-
-</td>
-
-    </tr>
-
-    {% endfor %}
-
-</table>
-
-{% else %}
-
-<h3>No Treks Assigned</h3>
-
-{% endif %}
-
+    {% else %}
+        <h3>No Treks Assigned</h3>
+    {% endif %}
+</div>
 {% endblock %}

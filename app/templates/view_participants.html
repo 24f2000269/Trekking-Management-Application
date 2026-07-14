@@ -5,75 +5,43 @@ Participants
 {% endblock %}
 
 {% block content %}
+<h1>Participants</h1>
+<div class="card">
+    <h2>{{ trek.name }}</h2>
+    {% if participants %}
+    <table class="table">
+        <tr>
+            <th>Booking ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Update Status</th>
+        </tr>
 
-<h2>{{ trek.name }}</h2>
+        {% for booking in participants %}
+        <tr>
+            <td>{{ booking.id }}</td>
+            <td>{{ booking.user.name }}</td>
+            <td>{{ booking.user.email }}</td>
+            <td>{{ booking.status }}</td>
+            <td>
+                <form method="POST" action="/staff/update_booking/{{ booking.id }}" class="inline-form">                                                      
+                    <select name="status">
+                        <option value="Booked" {% if booking.status == "Booked" %}selected{% endif %}>Booked</option>                                            
+                        <option value="Completed" {% if booking.status == "Completed" %}selected{% endif %}>Completed</option>
+                        <option value="Cancelled" {% if booking.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <button type="submit" class="btn btn-warning">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
 
-<h3>Participants</h3>
-
-{% if participants %}
-
-<table border="1">
-
-    <tr>
-
-        <th>Booking ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Status</th>
-        <th>Update</th>
-
-    </tr>
-
-    {% for booking in participants %}
-
-    <tr>
-
-        <td>{{ booking.id }}</td>
-
-        <td>{{ booking.user.name }}</td>
-
-        <td>{{ booking.user.email }}</td>
-
-        <td>{{ booking.status }}</td>
-
-<td>
-
-    <form method="POST" action="/staff/update_booking/{{ booking.id }}">
-
-        <select name="status">
-
-            <option value="Booked">Booked</option>
-
-            <option value="Completed">Completed</option>
-
-            <option value="Cancelled">Cancelled</option>
-
-        </select>
-
-        <button type="submit">
-            Update
-        </button>
-
-    </form>
-
-</td>
-
-    </tr>
-
-    {% endfor %}
-
-</table>
-
-{% else %}
-
-<h3>No Participants Registered</h3>
-
-{% endif %}
-
-<br>
-
-<a href="/staff/dashboard">
-    Back
-</a>
-
+    {% else %}
+        <h3>No Participants Registered</h3>
+    {% endif %}
+    <br>
+    <a href="/staff/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+</div>
 {% endblock %}

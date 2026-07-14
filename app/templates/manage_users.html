@@ -6,82 +6,47 @@ Manage Users
 
 {% block content %}
 
-<h2>Manage Users</h2>
+<h1>Manage Users</h1>
+<div class="card">
+    <h2>Search Users</h2>
+    <form method="GET" class="inline-form">
+        <input type="text" name="search" placeholder="Search by Name">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
 
-<form method="GET">
+<div class="card">
+    <h2>Registered Users</h2>
+    {% if trekkers %}
+    <table class="table">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
 
-    <input
-        type="text"
-        name="search"
-        placeholder="Search User">
+        {% for user in trekkers %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.phone }}</td>
+            <td>{{ user.status }}</td>
+            <td>
+                <a href="/admin/user/block/{{ user.id }}" class="btn btn-warning">Block</a>
+                <a href="/admin/user/activate/{{ user.id }}" class="btn btn-success">Activate</a>
+                <a href="/admin/user/delete/{{ user.id }}" class="btn btn-danger">Delete</a>
+            </td>
+        </tr>
 
-    <button type="submit">
-        Search
-    </button>
+        {% endfor %}
+    </table>
 
-</form>
-
-<br>
-
-{% if trekkers %}
-
-<table border="1">
-
-    <tr>
-
-        <th>ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Status</th>
-        <th>Options</th>
-
-    </tr>
-
-    {% for user in trekkers %}
-
-    <tr>
-
-        <td>{{ user.id }}</td>
-
-        <td>{{ user.name }}</td>
-
-        <td>{{ user.email }}</td>
-
-        <td>{{ user.phone }}</td>
-
-        <td>{{ user.status }}</td>
-
-        <td>
-
-            <a href="/admin/user/block/{{ user.id }}">
-                Block
-            </a>
-
-            |
-
-            <a href="/admin/user/activate/{{ user.id }}">
-                Activate
-            </a>
-
-            |
-
-            <a href="/admin/user/delete/{{ user.id }}">
-                Delete
-            </a>
-
-        </td>
-
-    </tr>
-
-    {% endfor %}
-
-</table>
-
-{% else %}
-
-<h3>No Users Found</h3>
-
-{% endif %}
-
+    {% else %}
+        <h3>No Users Found</h3>
+    {% endif %}
+</div>
 {% endblock %}

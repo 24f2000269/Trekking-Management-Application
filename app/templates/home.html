@@ -1,9 +1,19 @@
 {% extends "base.html" %}
+
 {% block title %}
 Home
 {% endblock %}
+
 {% block content %}
-<h1>Welcome to Trekking Management Application</h1>
-<a href="/login"><button>Login</button></a>
-<a href="/register"><button>Register</button></a>
+<div class="card">
+    <h1>Welcome to Trek Management System</h1>
+    <p>
+        Manage trekking events with ease. Register as a Trekker or Trek Staff,
+        explore available treks, book your adventure, and track your trekking
+        history through one simple platform.
+    </p>
+    <br>
+    <a href="/login" class="btn btn-primary">Login</a>
+    <a href="/register" class="btn btn-success">Register</a>
+</div>
 {% endblock %}

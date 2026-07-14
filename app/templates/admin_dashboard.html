@@ -1,18 +1,32 @@
 {% extends "base.html" %}
+
 {% block title %}
 Admin Dashboard
 {% endblock %}
 
 {% block content %}
-<div class="container mt-5">
+<h1>Admin Dashboard</h1>
+<div class="dashboard">
+    <div class="card">
+        <h3>Total Treks</h3>
+        <h2>{{ total_treks }}</h2>
+    </div>
+    <div class="card">
+        <h3>Total Users</h3>
+        <h2>{{ total_users }}</h2>
+    </div>
+    <div class="card">
+        <h3>Total Staff</h3>
+        <h2>{{ total_staff }}</h2>
+    </div>
+    <div class="card">
+        <h3>Total Bookings</h3>
+        <h2>{{ total_bookings }}</h2>
+    </div>
+</div>
 
-    <h1>Admin Dashboard</h1>
-    <hr>
-    <h4>Total Treks : {{ total_treks }}</h4>
-    <h4>Total Users : {{ total_users }}</h4>
-    <h4>Total Staff : {{ total_staff }}</h4>
-    <h4>Total Bookings : {{ total_bookings }}</h4>
-    <hr>
+<div class="card">
+    <h2>Management</h2>
     <a href="/admin/treks" class="btn btn-primary">Manage Treks</a>
     <a href="/admin/staff" class="btn btn-primary">Manage Staff</a>
     <a href="/admin/users" class="btn btn-primary">Manage Users</a>

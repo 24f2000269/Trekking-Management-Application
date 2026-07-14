@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 
 {% block title %}
-Staff Pending
+Approval Pending
 {% endblock %}
 
 {% block content %}
-<h2>Staff Pending</h2>
-<a href="/login">Back to Login</a>
+<div class="card">
+    <h2>Approval Pending</h2>
+    <p>Your account is pending approval.</p>
+    <br>
+    <a href="/login" class="btn btn-primary">Back to Login</a>
+</div>
 {% endblock %}

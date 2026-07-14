@@ -5,84 +5,62 @@ Manage Treks
 {% endblock %}
 
 {% block content %}
-
-<div>
-
-    <h2>Manage Treks</h2>
-
-    <!-- Add Trek Form -->
-
+<h1>Manage Treks</h1>
+<div class="card">
+    <h2>Add Trek</h2>
     <form method="POST">
+        <label for="name">Trek Name</label>
+        <input type="text" id="name" name="name" required>
 
-        <label>Trek Name</label><br>
-        <input type="text" name="name" required><br><br>
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" required>
 
-        <label>Location</label><br>
-        <input type="text" name="location" required><br><br>
-
-        <label>Difficulty</label><br>
-        <select name="difficulty">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" name="difficulty">
             <option>Easy</option>
             <option>Moderate</option>
             <option>Hard</option>
         </select>
-        <br><br>
 
-        <label>Duration (Days)</label><br>
-        <input type="number" name="duration" required><br><br>
+        <label for="duration">Duration (Days)</label>
+        <input type="number" id="duration" name="duration" required>
 
-        <label>Total Slots</label><br>
-        <input type="number" name="total_slots" required><br><br>
+        <label for="total_slots">Total Slots</label>
+        <input type="number" id="total_slots" name="total_slots" required>
 
-        <label>Available Slots</label><br>
-        <input type="number" name="available_slots" required><br><br>
+        <label for="available_slots">Available Slots</label>
+        <input type="number" id="available_slots" name="available_slots" required>
 
-        <label>Status</label><br>
-        <select name="status">
+        <label for="status">Status</label>
+        <select id="status" name="status">
             <option>Open</option>
             <option>Closed</option>
         </select>
-        <br><br>
 
-        <label>Start Date</label><br>
-        <input type="date" name="start_date" required><br><br>
+        <label for="start_date">Start Date</label>
+        <input type="date" id="start_date" name="start_date" required>
 
-        <label>End Date</label><br>
-        <input type="date" name="end_date" required><br><br>
-
-        <button type="submit">
-            Add Trek
-        </button>
-
+        <label for="end_date">End Date</label>
+        <input type="date" id="end_date" name="end_date" required>
+        <button type="submit" class="btn btn-success">Add Trek</button>
     </form>
+</div>
 
-    <hr>
 
-    <!-- Search -->
 
-    <h3>All Treks</h3>
-
-    <form method="GET">
-
-        <input
-            type="text"
-            name="search"
-            placeholder="Search Trek">
-
-        <button type="submit">
-            Search
-        </button>
-
+<div class="card">
+    <h2>Search Trek</h2>
+    <form method="GET" class="inline-form">
+        <input type="text" name="search" placeholder="Search Trek">
+        <button type="submit" class="btn btn-primary">Search</button>
     </form>
+</div>
 
-    <br>
-
+<div class="card">
+    <h2>All Treks</h2>
     {% if treks %}
-
-    <table border="1">
-
+    <table class="table">
         <tr>
-
             <th>ID</th>
             <th>Name</th>
             <th>Location</th>
@@ -90,89 +68,41 @@ Manage Treks
             <th>Status</th>
             <th>Actions</th>
             <th>Assigned Staff</th>
-
         </tr>
 
         {% for trek in treks %}
-
         <tr>
-
             <td>{{ trek.id }}</td>
-
             <td>{{ trek.name }}</td>
-
             <td>{{ trek.location }}</td>
-
             <td>{{ trek.difficulty }}</td>
-
             <td>{{ trek.status }}</td>
-
             <td>
-
-                <a href="/admin/treks/edit/{{ trek.id }}">
-                    Edit
-                </a>
-
-                |
-
-                <a href="/admin/treks/delete/{{ trek.id }}">
-                    Delete
-                </a>
-
+                <a href="/admin/treks/edit/{{ trek.id }}" class="btn btn-warning">Edit</a>
+                <a href="/admin/treks/delete/{{ trek.id }}"class="btn btn-danger">Delete</a>
             </td>
-
             <td>
-
                 {% if trek.staff %}
-
                     {{ trek.staff.name }}
-
                 {% else %}
-
                     No Staff Assigned
-
                 {% endif %}
-
                 <br><br>
-
-                <form method="POST" action="/admin/assign_staff/{{ trek.id }}">
-
+                <form method="POST" action="/admin/assign_staff/{{ trek.id }}" class="inline-form">
                     <select name="staff_id">
-
                         {% for member in approved_staff %}
-
-                        <option value="{{ member.id }}">
-
-                            {{ member.name }}
-
-                        </option>
-
-                        {% endfor %}
-
+                        <option value="{{ member.id }}">{{ member.name }}</option>
+                    {% endfor %}
                     </select>
-
-                    <button type="submit">
-
-                        Assign
-
-                    </button>
-
+                    <button type="submit" class="btn btn-success">Assign</button>
                 </form>
-
             </td>
-
         </tr>
-
         {% endfor %}
-
     </table>
 
     {% else %}
-
         <h3>No Treks Found</h3>
-
     {% endif %}
-
 </div>
-
 {% endblock %}

@@ -5,41 +5,20 @@ User Profile
 {% endblock %}
 
 {% block content %}
+<h1>My Profile</h1>
+<div class="card">
+    <h2>Update Profile</h2>
+    <form method="POST">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="{{ user.name }}" required>
 
-<h2>My Profile</h2>
+        <label for="email">Email</label>
+        <input type="email" id="email" value="{{ user.email }}" readonly>
+     
+        <label for="phone">Phone</label>
 
-<form method="POST">
-
-    <label>Name</label><br>
-    <input
-        type="text"
-        name="name"
-        value="{{ user.name }}"
-        required>
-
-    <br><br>
-
-    <label>Email</label><br>
-
-    <label>Phone</label><br>
-    <input
-        type="text"
-        name="phone"
-        value="{{ user.phone }}"
-        required>
-
-    <br><br>
-
-    <button type="submit">
-        Update Profile
-    </button>
-
-</form>
-
-<br>
-
-<a href="/user/dashboard">
-    Back
-</a>
-
+        <input type="text" name="phone" value="{{ user.phone }}" required>     
+        <button type="submit"class="btn btn-primary">Update Profile</button>
+    </form>
+</div>
 {% endblock %}
